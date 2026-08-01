@@ -190,3 +190,327 @@ The workflow includes:
 - Zero-shot evaluation at 16×16 and 64×64 resolutions
 
 ---
+# Code 5: Geometry-Aware Attentional Operator Transformer (MAGNO)
+
+## Overview
+
+This notebook implements a complete **Geometry-Aware Attentional Operator Transformer (MAGNO)** for solving the Darcy Flow operator learning benchmark.
+
+Unlike conventional neural operators, this implementation combines:
+
+- Geometry-aware feature embedding
+- Multi-scale graph neural operator attention
+- Transformer-based latent processing
+- Resolution transfer (8×8 → 16×16)
+- Hyperparameter sweeping
+- Extensive runtime sanity verification
+
+The implementation is written entirely in **PyTorch**.
+
+---
+
+# Workflow
+
+The execution pipeline follows the sequence below:
+
+1. Download Darcy Flow dataset
+2. Downsample data to working resolution
+3. Normalize inputs and outputs
+4. Generate spatial coordinate grid
+5. Construct operator datasets
+6. Train MAGNO across multiple hyperparameter settings
+7. Select the best-performing model
+8. Evaluate on the training resolution
+9. Perform zero-shot resolution transfer to 16×16
+10. Generate performance plots
+
+---
+
+# Dataset
+
+Dataset:
+- Darcy Flow Benchmark
+- Zenodo Release
+
+Original resolution:
+
+- 64 × 64
+
+Working resolution:
+
+- 8 × 8
+
+Zero-shot evaluation resolution:
+
+- 16 × 16
+
+---
+
+# Configuration
+
+```python
+CONFIG = {
+    "dataset_resolution": 64,
+    "working_resolution": 8,
+    "train_samples": 200,
+    "test_samples": 50,
+    "batch_size": 8,
+    "epochs_list": [20, 50, 100],
+    "learning_rates": [1e-2, 1e-3, 1e-4],
+}
+```
+
+---
+
+# Data Preprocessing
+
+The preprocessing pipeline performs:
+
+- Dataset download
+- Dataset extraction
+- Bilinear downsampling
+- Z-score normalization
+- Dataset slicing
+- Coordinate grid generation
+- Branch/target vector construction
+- DataLoader creation
+
+The branch input is flattened into
+
+```
+8 × 8 = 64
+```
+
+features.
+
+The target field is flattened into the same dimensionality.
+
+---
+
+# Geometry Embedding
+
+The `GeometryEmbedding` module extracts continuous geometric descriptors from the spatial grid.
+
+For every node it computes
+
+- coordinate location
+- pairwise spatial distances
+- local density statistics
+
+These descriptors are projected into a learnable embedding space before attention is applied.
+
+---
+
+# MAGNO Layer
+
+The core operator layer is implemented by `MultiscaleAttentionalGNO`.
+
+Each layer performs
+
+- query projection
+- key projection
+- value projection
+- edge feature construction
+- radius-based neighborhood masking
+- multi-head attention
+- multi-scale attention fusion
+
+Three interaction radii are used:
+
+```
+0.15
+0.35
+0.65
+```
+
+The outputs from every scale are combined using learnable fusion weights.
+
+---
+
+# Transformer Processor
+
+After graph encoding, latent representations are processed using Transformer blocks.
+
+Each block contains
+
+- Multi-head self-attention
+- Feed-forward network
+- Layer normalization
+- Residual connections
+
+These layers model long-range interactions within the latent operator representation.
+
+---
+
+# MAGNONet Architecture
+
+The complete architecture is
+
+```
+Input Field
+      │
+      ▼
+Lifting Layer
+      │
+      ▼
+Geometry Embedding
+      │
+      ▼
+MAGNO Encoder
+      │
+      ▼
+Transformer Block ×2
+      │
+      ▼
+MAGNO Decoder
+      │
+      ▼
+Projection Layer
+      │
+      ▼
+Predicted Solution Field
+```
+
+---
+
+# Training
+
+Training is performed using
+
+- Mean Squared Error loss
+- Adam optimizer
+
+Hyperparameter sweep:
+
+Learning rates
+
+```
+1e-2
+1e-3
+1e-4
+```
+
+Epochs
+
+```
+20
+50
+100
+```
+
+This produces nine independent training experiments.
+
+---
+
+# Evaluation
+
+For every experiment the following metrics are recorded:
+
+- Training loss
+- Test loss
+- Relative L2 error
+- Training time
+- Inference time
+- Final MSE
+
+The best model is selected using the minimum Relative L2 error.
+
+---
+
+# Resolution Generalization
+
+After training on
+
+```
+8 × 8
+```
+
+fields,
+
+the best model is directly evaluated on
+
+```
+16 × 16
+```
+
+fields without retraining.
+
+The notebook reports
+
+- MSE
+- Relative L2
+- Inference time
+
+for this zero-shot resolution transfer experiment.
+
+---
+
+# Visualization
+
+The notebook automatically generates:
+
+1. Training loss
+2. Test loss
+3. Relative L2 error
+4. Training time
+5. Inference time
+6. Train error
+7. Test error
+8. Ground truth field
+9. Predicted field
+10. Absolute error map
+11. Prediction vs ground truth scatter plot
+12. Error histogram
+
+Figures are saved as
+
+```
+MAGNO_All_Plots.png
+```
+
+and
+
+```
+MAGNO_Resolution_16_Plots.png
+```
+
+---
+
+# Runtime Verification
+
+The implementation contains extensive assertion checks that verify:
+
+- tensor dimensions
+- grid dimensions
+- normalization validity
+- DataLoader outputs
+- encoder and decoder tensor shapes
+- Transformer dimensions
+- prediction dimensions
+- visualization compatibility
+
+These checks are intended to detect shape mismatches during execution.
+
+---
+
+# Dependencies
+
+- Python 3
+- PyTorch
+- NumPy
+- Pandas
+- Matplotlib
+- tqdm
+
+---
+
+# Output
+
+The notebook produces
+
+- trained MAGNO models
+- experiment summary table
+- performance metrics
+- visualization figures
+- zero-shot resolution transfer evaluation
+- saved performance plots
