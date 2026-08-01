@@ -172,3 +172,21 @@ These figures include:
 - tqdm
 
 This implementation serves as a research-oriented baseline for studying **Geometric Neural Operators**, attention-based operator learning, coordinate-aware Mixture-of-Experts architectures, and zero-shot resolution generalization on PDE surrogate modeling tasks.
+# Code 4: Multi-Particle Neural Operator Transformer (MPNOT) for Darcy Flow
+
+## Overview
+
+**Code 4** implements a Multi-Particle Neural Operator Transformer (MPNOT) for learning solution operators of the two-dimensional Darcy Flow equation. The implementation includes automatic dataset acquisition, preprocessing, hyperparameter optimization, training, evaluation, visualization, and zero-shot resolution generalization experiments.
+
+The workflow includes:
+
+- Automatic download of the Darcy Flow benchmark dataset
+- Data preprocessing and normalization
+- Bilinear downsampling to an 8×8 working resolution
+- MPNOT architecture implementation
+- Hyperparameter sweep over learning rates and epochs
+- Training and evaluation
+- Performance visualization
+- Zero-shot evaluation at 16×16 and 64×64 resolutions
+
+---
