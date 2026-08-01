@@ -3,7 +3,7 @@ Scientific Machine Learning For Computational Physics Neural Operator Benchmarki
 
 ## code1.py
 
-This file contains the complete implementation of the **Dual-Embedding Multi-Particle Neural Operator Transformer (Dual-MPNOT)** for the Darcy Flow benchmark.
+This file contains the complete implementation of the proposed **Dual-Embedding Multi-Particle Neural Operator Transformer (Dual-MPNOT)** for the Darcy Flow benchmark. It is still in development. 
 
 ### Features
 
