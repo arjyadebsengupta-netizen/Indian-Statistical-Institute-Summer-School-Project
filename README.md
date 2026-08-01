@@ -86,3 +86,89 @@ Axial Factorized Transformer Operator performing attention independently along t
 ## Purpose
 
 This implementation serves as a unified benchmarking framework for comparing multiple state-of-the-art transformer-based neural operator architectures on the Darcy Flow PDE benchmark under a consistent experimental setup.
+# Code 3 – Geometric Neural Operator (GNOT) for Darcy Flow
+
+This repository contains a from-scratch implementation of the **Geometric Neural Operator (GNOT)** in **PyTorch** for solving the Darcy Flow benchmark. The model combines **multi-head self-attention** with a **coordinate-aware Mixture-of-Experts (MoE) feed-forward network**, enabling spatially adaptive operator learning. The project includes automated data preprocessing, hyperparameter sweeps, extensive runtime sanity checks, performance evaluation, and zero-shot resolution generalization.
+
+## Features
+
+- From-scratch implementation of the Geometric Neural Operator (GNOT)
+- Automatic download and preprocessing of the Darcy Flow dataset
+- Bilinear interpolation for configurable working resolutions
+- Z-score normalization using training-set statistics
+- Coordinate-aware geometric gating with a Mixture-of-Experts (MoE) module
+- Multi-head self-attention with residual connections and Layer Normalization
+- Hyperparameter sweep across multiple learning rates and epoch configurations
+- Automatic best-model selection based on Relative L2 Error
+- Evaluation using MSE, Relative L2 Error, training time, and inference time
+- Zero-shot resolution transfer from **8×8** training to **16×16** inference
+- Automatic generation of performance plots and prediction visualizations
+
+## Model Architecture
+
+The GNOT architecture consists of:
+
+- **Lifting Layer** – Projects scalar input values into a latent feature space.
+- **Heterogeneous Normalized Attention** – Captures long-range interactions using multi-head self-attention.
+- **Geometric Gated Feed-Forward Network** – Uses spatial coordinates to generate gating weights for a Mixture-of-Experts module.
+- **Residual Connections & Layer Normalization** – Improve optimization stability and feature propagation.
+- **Projection Layer** – Maps latent representations back to the predicted solution field.
+
+## Dataset
+
+- **Darcy Flow Benchmark**
+- Original Resolution: **64 × 64**
+- Training Resolution: **8 × 8**
+- Zero-Shot Evaluation Resolution: **16 × 16**
+
+## Training Pipeline
+
+1. Download the Darcy Flow dataset automatically.
+2. Verify dataset integrity using built-in sanity checks.
+3. Downsample fields using bilinear interpolation.
+4. Normalize inputs and targets with z-score normalization.
+5. Construct spatial coordinate grids.
+6. Train GNOT across multiple hyperparameter configurations.
+7. Select the best-performing model based on Relative L2 Error.
+8. Evaluate performance on the test dataset.
+9. Assess zero-shot generalization on a higher spatial resolution.
+
+## Evaluation Metrics
+
+- Mean Squared Error (MSE)
+- Relative L2 Error
+- Training Loss
+- Test Loss
+- Training Time
+- Inference Time
+
+## Generated Outputs
+
+The implementation automatically saves:
+
+- `GNOT_All_Plots.png`
+- `GNOT_Resolution_16_Plots.png`
+
+These figures include:
+
+- Training loss curves
+- Test loss curves
+- Relative L2 error curves
+- Training time analysis
+- Inference time analysis
+- Ground truth field visualization
+- Predicted field visualization
+- Absolute error map
+- Prediction vs. Ground Truth scatter plot
+- Error histogram
+
+## Requirements
+
+- Python 3
+- PyTorch
+- NumPy
+- Pandas
+- Matplotlib
+- tqdm
+
+This implementation serves as a research-oriented baseline for studying **Geometric Neural Operators**, attention-based operator learning, coordinate-aware Mixture-of-Experts architectures, and zero-shot resolution generalization on PDE surrogate modeling tasks.
